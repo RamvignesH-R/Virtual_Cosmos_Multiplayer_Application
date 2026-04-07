@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@layer utilities {
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgb(75 85 99); /* gray-600 */
+        border-radius: 20px;
+    }
+
+    @keyframes gamewalk {
+      0% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+      100% { transform: translateY(0px) rotate(-2deg); }
+    }
+    .animate-gamewalk {
+      animation: gamewalk 0.3s infinite ease-in-out;
+    }
+
+    @keyframes legswing-left {
+      0% { transform: rotate(-30deg) translateY(-2px); }
+      50% { transform: rotate(30deg) translateY(0px); }
+      100% { transform: rotate(-30deg) translateY(-2px); }
+    }
+    @keyframes legswing-right {
+      0% { transform: rotate(30deg) translateY(0px); }
+      50% { transform: rotate(-30deg) translateY(-2px); }
+      100% { transform: rotate(30deg) translateY(0px); }
+    }
+    .animate-leg-l { animation: legswing-left 0.4s infinite linear; transform-origin: top center; }
+    .animate-leg-r { animation: legswing-right 0.4s infinite linear; transform-origin: top center; }
+}
