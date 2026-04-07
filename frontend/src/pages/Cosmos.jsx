@@ -174,14 +174,21 @@ export default function Cosmos({ userData, onExit }) {
     const keys = { w: false, a: false, s: false, d: false, ArrowUp: false, ArrowLeft: false, ArrowDown: false, ArrowRight: false };
 
     const handleKeyDown = (e) => { 
-      // Safe guard against sticky keys by discarding input operations during active Chatting.
-      if (e.target.tagName.toLowerCase() === 'input' || activeChatRef.current) return; 
+      const isArrowKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key);
+      if (e.target.tagName.toLowerCase() === 'input') {
+         // If typing text, block WASD movement so words format correctly.
+         // But ALWAYS allow Arrow Keys to override and initiate immediate walking!
+         if (!isArrowKey) return;
+      } 
       if (keys.hasOwnProperty(e.key.toLowerCase())) keys[e.key.toLowerCase()] = true; 
       if (keys.hasOwnProperty(e.key)) keys[e.key] = true; 
     };
     
     const handleKeyUp = (e) => { 
-      // Force cleanly releasing keys even if focus was somehow trapped
+      const isArrowKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key);
+      if (e.target.tagName.toLowerCase() === 'input') {
+         if (!isArrowKey) return; 
+      }
       if (keys.hasOwnProperty(e.key.toLowerCase())) keys[e.key.toLowerCase()] = false;
       if (keys.hasOwnProperty(e.key)) keys[e.key] = false; 
     };
@@ -197,24 +204,21 @@ export default function Cosmos({ userData, onExit }) {
 
     let movementFrame;
     const updateMove = () => {
-      // Complete physics freeze if interacting within a secure Proximity Chat!
-      if (!activeChatRef.current) {
-         let dx = 0, dy = 0;
-         if (keys.w || keys.ArrowUp) dy -= SPEED;
-         if (keys.s || keys.ArrowDown) dy += SPEED;
-         if (keys.a || keys.ArrowLeft) dx -= SPEED;
-         if (keys.d || keys.ArrowRight) dx += SPEED;
+      let dx = 0, dy = 0;
+      if (keys.w || keys.ArrowUp) dy -= SPEED;
+      if (keys.s || keys.ArrowDown) dy += SPEED;
+      if (keys.a || keys.ArrowLeft) dx -= SPEED;
+      if (keys.d || keys.ArrowRight) dx += SPEED;
 
-         if (dx !== 0 || dy !== 0) {
-           const currentPlayers = playersRef.current;
-           const me = currentPlayers[socket.id];
-           if (me) {
-             const newX = Math.max(100, Math.min(WORLD_SIZE - 100, me.x + dx));
-             const newY = Math.max(100, Math.min(WORLD_SIZE - 100, me.y + dy));
-             socket.emit('move', { x: newX, y: newY });
-             setPlayers(prev => ({ ...prev, [socket.id]: { ...prev[socket.id], x: newX, y: newY } }));
-           }
-         }
+      if (dx !== 0 || dy !== 0) {
+        const currentPlayers = playersRef.current;
+        const me = currentPlayers[socket.id];
+        if (me) {
+          const newX = Math.max(100, Math.min(WORLD_SIZE - 100, me.x + dx));
+          const newY = Math.max(100, Math.min(WORLD_SIZE - 100, me.y + dy));
+          socket.emit('move', { x: newX, y: newY });
+          setPlayers(prev => ({ ...prev, [socket.id]: { ...prev[socket.id], x: newX, y: newY } }));
+        }
       }
       movementFrame = requestAnimationFrame(updateMove);
     };

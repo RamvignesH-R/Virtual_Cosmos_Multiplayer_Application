@@ -24,10 +24,14 @@ export default function ChatPanel({ socket, roomId, partnerName }) {
 
   const sendMessage = (e) => {
     e.preventDefault();
-    if (!inputValue.trim()) return;
-    const payload = { roomId, text: inputValue.trim(), sender: socket.id };
-    socket.emit('send_chat_message', payload);
-    setInputValue('');
+    if (inputValue.trim()) {
+        const payload = { roomId, text: inputValue.trim(), sender: socket.id };
+        socket.emit('send_chat_message', payload);
+        setInputValue('');
+    }
+    // Automatically drop focus lock back to the game canvas immediately after sending!
+    // This allows players to instantly walk away using WASD without hitting Esc!
+    document.activeElement?.blur();
   };
 
   return (
@@ -41,7 +45,7 @@ export default function ChatPanel({ socket, roomId, partnerName }) {
           </div>
           <div>
             <h3 className="font-black text-white text-lg tracking-wide truncate">{partnerName}</h3>
-            <p className="text-blue-200 text-xs font-bold uppercase tracking-widest mt-0.5">Secure Link Established</p>
+            <p className="text-blue-200 text-xs font-bold tracking-widest mt-0.5 uppercase">Secure Link Established • Hit ESC to walk</p>
           </div>
         </div>
       </div>
@@ -81,6 +85,15 @@ export default function ChatPanel({ socket, roomId, partnerName }) {
           type="text"
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+             // Seamless game transition UX: Let users drop focus to walk away!
+             if (e.key === 'Escape') {
+                 e.target.blur();
+             } else if (e.key === 'Enter' && !inputValue.trim()) {
+                 e.preventDefault();
+                 e.target.blur();
+             }
+          }}
           className="flex-1 bg-gray-100 text-gray-800 px-5 py-4 rounded-xl focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:bg-white border-2 border-gray-100 transition-all font-medium placeholder:text-gray-400"
           placeholder="Transmit a message..."
         />
